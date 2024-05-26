@@ -60,7 +60,7 @@ export class AuthConstruct extends Construct {
     domainPrefix,
     redirectUri,
     callbackUrls,
-  }) {
+  }: {domainPrefix: string, redirectUri: string, callbackUrls: string[]}) {
 
     const client = this.userPool.addClient('WebClient', {
       oAuth: {
@@ -75,7 +75,7 @@ export class AuthConstruct extends Construct {
     })
 
     const signInUrl = domain.signInUrl(client, {
-      redirectUri: redirectUri //'https://test.example.invalid'
+      redirectUri: redirectUri // 'https://test.example.invalid'
     })
 
     new CfnOutput(this, 'SignInUrl', { value: signInUrl })
