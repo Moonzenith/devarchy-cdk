@@ -1,7 +1,7 @@
 {
   "name": "devarchy-cdk",
   "version": "0.2.7",
-  "description": "library of constructs to simplify cloud development usign js/ts",
+  "description": "Simplified AWS CDK constructs for fullstack developers - build cloud infrastructure with minimal AWS knowledge",
   "types": "dist/index.d.ts",
   "main": "dist/index.js",
   "scripts": {
@@ -11,12 +11,27 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
-    "cdk",
     "aws",
-    "infrastructure"
+    "cdk",
+    "infrastructure",
+    "constructs",
+    "lambda",
+    "dynamodb",
+    "api-gateway",
+    "cloudfront",
+    "s3",
+    "appsync",
+    "graphql",
+    "websocket",
+    "serverless",
+    "fullstack",
+    "devops",
+    "cloud",
+    "iac",
+    "infrastructure-as-code"
   ],
   "author": "Diego Torres",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@aws-cdk/aws-cognito-identitypool-alpha": "^2.133.0-alpha.0",
     "@aws-sdk/client-bedrock-runtime": "^3.654.0",
@@ -26,5 +41,23 @@
     "aws-cdk-lib": "^2.171.1",
     "llm-chunk": "^0.0.1",
     "vectordb": "^0.10.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/diegotorres0303/devarchy-cdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/diegotorres0303/devarchy-cdk/issues"
+  },
+  "homepage": "https://github.com/diegotorres0303/devarchy-cdk#readme",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "peerDependencies": {
+    "aws-cdk-lib": "^2.0.0",
+    "constructs": "^10.0.0"
   }
 }
