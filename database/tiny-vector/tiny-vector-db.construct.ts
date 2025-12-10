@@ -217,7 +217,7 @@ export class TinyVectorDBConstruct extends Construct {
    *
    * @memberof TinyVectorDBConstruct
    */
-  addDocs(sourcePath, destinationPath) {
+  addDocs(sourcePath: string, destinationPath: string) {
     new BucketDeployment(this, 'deployStaticWebapp_' + TinyVectorDBConstruct.deployCount, {
       sources: [Source.asset(sourcePath)],
       destinationBucket: this.bucket,
@@ -275,7 +275,7 @@ export class TinyVectorDBConstruct extends Construct {
  * @param {string} inputText
  * @return {Promise<{vector: Array<number>, item: string}>}
  */
-async function getTitanEmbeddings(client, inputText) {
+async function getTitanEmbeddings(client: any, inputText: string) {
   const input = {
     body: JSON.stringify({ inputText }),
     contentType: "application/json",
@@ -297,11 +297,11 @@ async function getTitanEmbeddings(client, inputText) {
 
 
 
-async function indexFolder(client, table, path) {
+async function indexFolder(client: any, table: any, path: string) {
   const dirRes = await readdir(path);
   console.log("dirRes", dirRes);
 
-  const files = []
+  const files: any[] = []
   for (let item of dirRes) {
     const filePath = `${path}/${item}`
     const stats = await stat(filePath)
@@ -318,7 +318,7 @@ async function indexFolder(client, table, path) {
 }
 
 
-async function indexFile(client, path) {
+async function indexFile(client: any, path: string) {
   const doc = (await readFile(path)).toString("utf-8");
   const chunks = await langChainTextSplit(doc);
   const vectors = await Promise.all(
@@ -329,7 +329,7 @@ async function indexFile(client, path) {
 }
 
 
-async function langChainTextSplit(text) {
+async function langChainTextSplit(text: string) {
   const splitter = new RecursiveCharacterTextSplitter({
     chunkSize: 1024,
     chunkOverlap: 128,
@@ -341,7 +341,7 @@ async function langChainTextSplit(text) {
 }
 
 
-async function createDB(dbName, tableName, sampleItems) {
+async function createDB(dbName: string, tableName: string, sampleItems: any[]) {
   const db = await connect(dbName);
   await db
     .dropTable(tableName)

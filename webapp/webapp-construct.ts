@@ -102,8 +102,8 @@ export class WebAppConstruct extends Construct {
 
     }
     if (cert && domainName) {
-      distributionParams['certificate'] = cert,
-        distributionParams['domainNames'] = [domainName]
+      (distributionParams as any)['certificate'] = cert;
+      (distributionParams as any)['domainNames'] = [domainName];
     }
 
     this.cdnDistribution = new CloudFront.Distribution(this, 'WebappDistribution', distributionParams);

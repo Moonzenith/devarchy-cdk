@@ -328,7 +328,7 @@ export class RestApiConstruct extends Construct {
           }[]
         }) => {
 
-          const partitionKeyName = table.schema().partitionKey.name
+          const partitionKeyName = table.schema().partitionKey?.name
           const sortKeyName = table.schema().sortKey?.name
 
 

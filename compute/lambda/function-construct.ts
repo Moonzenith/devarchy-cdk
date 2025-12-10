@@ -162,6 +162,7 @@ export class FunctionConstruct extends Construct implements IAM.IGrantable {
       return new SqsDestination(queue)
     }
 
+    return undefined;
 
   }
 
@@ -222,8 +223,8 @@ export class FunctionConstruct extends Construct implements IAM.IGrantable {
     }
 
 
-    if (this.onSuccess) params['onSuccess'] = this.onSuccess
-    if (this.onFailure) params['onFailure'] = this.onFailure
+    if (this.onSuccess) (params as any)['onSuccess'] = this.onSuccess
+    if (this.onFailure) (params as any)['onFailure'] = this.onFailure
 
 
     const lambdaParams = params as Lambda.FunctionProps;
@@ -313,7 +314,7 @@ export class FunctionConstruct extends Construct implements IAM.IGrantable {
 }
 
 
-function getCode(scope, source: string) {
+function getCode(scope: any, source: string) {
   if (source.includes('s3://')) {
 
     const s3Url = new URL(source);
