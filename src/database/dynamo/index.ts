@@ -1,0 +1,1 @@
+export { DynamoCostruct } from './dynamo-construct';

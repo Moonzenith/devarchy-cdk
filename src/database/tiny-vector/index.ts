@@ -1,0 +1,1 @@
+export { TinyVectorDBConstruct } from './tiny-vector-db.construct';

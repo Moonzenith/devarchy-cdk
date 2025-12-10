@@ -25,7 +25,8 @@
     "postversion": "git push && git push --tags",
     "version:bump": "node scripts/version.js",
     "publish:release": "node scripts/publish.js",
-    "publish:dry-run": "node scripts/publish.js --dry-run"
+    "publish:dry-run": "node scripts/publish.js --dry-run",
+    "validate:package": "node scripts/validate-package.js"
   },
   "keywords": [
     "aws",
@@ -59,7 +60,7 @@
   },
   "homepage": "https://github.com/diegotorres0303/devarchy-cdk#readme",
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=18.0.0"
   },
   "peerDependencies": {
     "aws-cdk-lib": "^2.0.0",
