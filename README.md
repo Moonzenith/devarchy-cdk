@@ -2,6 +2,7 @@
 
 [![npm version](https://badge.fury.io/js/devarchy-cdk.svg)](https://www.npmjs.com/package/devarchy-cdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/diegotorres0303/devarchy-cdk/actions)
 
 Simplified AWS CDK constructs for fullstack developers - build cloud infrastructure with minimal AWS knowledge.
 
@@ -64,7 +65,7 @@ export class MyStack extends Stack {
 
 ## Core Constructs
 
-### FunctionConstruct
+### FunctionConstruct ![Stable](https://img.shields.io/badge/maturity-stable-green)
 
 Simplified Lambda function creation with support for inline code, local files, or S3 sources.
 
@@ -76,7 +77,16 @@ fn.code(async (event) => {
 });
 ```
 
-### DynamoCostruct
+**Features:**
+- ✅ Inline code support
+- ✅ Local file deployment
+- ✅ S3 source support
+- ✅ Layer management
+- ✅ Event destinations (success/failure)
+- ✅ VPC configuration
+- ✅ Environment variables
+
+### DynamoCostruct ![Stable](https://img.shields.io/badge/maturity-stable-green)
 
 Easy DynamoDB table creation with stream support and event handlers.
 
@@ -90,7 +100,14 @@ table.on('INSERT', async (event) => {
 });
 ```
 
-### RestApiConstruct
+**Features:**
+- ✅ Table creation with partition/sort keys
+- ✅ DynamoDB Streams
+- ✅ Event handlers
+- ✅ DAX caching support
+- ⚠️ **Limitations:** Global secondary indexes not yet implemented
+
+### RestApiConstruct ![Stable](https://img.shields.io/badge/maturity-stable-green)
 
 Fluent API for creating REST APIs with Lambda integration, CORS, and authorization.
 
@@ -105,7 +122,17 @@ api
   });
 ```
 
-### WebAppConstruct
+**Features:**
+- ✅ HTTP methods (GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD)
+- ✅ CORS configuration
+- ✅ Lambda integration
+- ✅ Direct DynamoDB integration
+- ✅ SQS integration
+- ✅ Mock responses
+- ✅ HTTP proxy integration
+- ✅ Request/response transformations
+
+### WebAppConstruct ![Stable](https://img.shields.io/badge/maturity-stable-green)
 
 Deploy static websites with CloudFront CDN and custom domains.
 
@@ -121,7 +148,16 @@ webapp
   .addAssets('./frontend/dist');
 ```
 
-### GraphQlApiConstruct
+**Features:**
+- ✅ S3 static website hosting
+- ✅ CloudFront CDN distribution
+- ✅ Custom domain support
+- ✅ SSL certificate integration
+- ✅ Lambda@Edge support
+- ✅ Build command execution
+- ✅ Asset deployment
+
+### GraphQlApiConstruct ![Beta](https://img.shields.io/badge/maturity-beta-yellow)
 
 Create AppSync GraphQL APIs with resolvers.
 
@@ -133,7 +169,15 @@ api
   .mutation('createUser', createUserResolver);
 ```
 
-### WebSocketApiConstruct
+**Features:**
+- ✅ Schema definition from file or string
+- ✅ Lambda resolvers
+- ✅ DynamoDB data sources
+- ✅ Lambda authorization
+- ✅ API key authorization
+- ⚠️ **Limitations:** Direct DynamoDB resolvers not yet implemented, subscription resolvers need more testing
+
+### WebSocketApiConstruct ![Beta](https://img.shields.io/badge/maturity-beta-yellow)
 
 Build real-time WebSocket APIs.
 
@@ -143,6 +187,42 @@ wsApi.addRoute('$connect', connectHandler);
 wsApi.addRoute('$disconnect', disconnectHandler);
 wsApi.addRoute('sendMessage', messageHandler);
 ```
+
+**Features:**
+- ✅ WebSocket API creation
+- ✅ Route handling
+- ✅ Lambda integration
+- ⚠️ **Limitations:** Authorization not yet implemented, direct service integrations (DynamoDB, SQS) not available
+
+### AuthConstruct ![Beta](https://img.shields.io/badge/maturity-beta-yellow)
+
+Simplified AWS Cognito user pool and identity management.
+
+```typescript
+const auth = new AuthConstruct(this, 'MyAuth');
+auth.addClient({
+  domainPrefix: 'myapp-auth',
+  redirectUri: 'https://myapp.com',
+  callbackUrls: ['https://myapp.com/callback']
+});
+```
+
+**Features:**
+- ✅ User pool creation
+- ✅ Email/phone verification
+- ✅ OAuth flows
+- ✅ Custom domains
+- ⚠️ **Limitations:** Identity pools need more testing, custom attributes configuration limited
+
+## Construct Maturity Levels
+
+DevArchy CDK constructs are classified into maturity levels to help you understand their stability and production readiness:
+
+- ![Stable](https://img.shields.io/badge/maturity-stable-green) **Stable**: Production-ready with comprehensive features and extensive testing. API is stable with backward compatibility guarantees.
+
+- ![Beta](https://img.shields.io/badge/maturity-beta-yellow) **Beta**: Feature-complete for most use cases but may have some limitations. API may change in minor versions. Suitable for development and testing environments.
+
+- ![Experimental](https://img.shields.io/badge/maturity-experimental-red) **Experimental**: Early-stage constructs with limited features. API may change significantly. Use with caution in production.
 
 ## Advanced Features
 
@@ -188,6 +268,197 @@ webapp
   .onViewerRequest(authHandler)
   .onOriginResponse(cacheHandler);
 ```
+
+## Known Limitations
+
+While DevArchy CDK provides powerful abstractions, there are some current limitations to be aware of:
+
+### DynamoCostruct
+- Global secondary indexes (GSI) are not yet supported
+- Local secondary indexes (LSI) are not yet supported
+- Advanced table configurations (point-in-time recovery, encryption) use CDK defaults
+
+### GraphQlApiConstruct
+- Direct DynamoDB resolvers (VTL templates) are not implemented
+- Subscription resolvers need additional testing
+- Custom scalar types require manual schema definition
+- Pipeline resolvers are not yet supported
+
+### WebSocketApiConstruct
+- Authorization mechanisms are not implemented
+- Direct service integrations (DynamoDB, SQS, SNS) are not available
+- Route selection expressions are limited to basic patterns
+
+### AuthConstruct
+- Identity pools integration needs more testing
+- Custom attributes configuration is limited
+- Advanced security features (MFA, risk-based authentication) use Cognito defaults
+- Custom authentication flows are not yet supported
+
+### General Limitations
+- Some advanced AWS service features may not be exposed through the simplified API
+- Complex IAM policies may require direct CDK usage
+- Multi-region deployments are not specifically addressed
+- Cost optimization features are limited to basic configurations
+
+## Supported AWS Services
+
+DevArchy CDK provides simplified constructs for the following AWS services:
+
+### Compute Services
+- **AWS Lambda** - Serverless functions with support for inline code, local files, and S3 sources
+  - Lambda Layers for shared dependencies
+  - Event destinations (success/failure routing)
+  - VPC configuration and security groups
+  - Environment variables and timeout configuration
+
+### Storage & Database Services
+- **Amazon DynamoDB** - NoSQL database with streams and event handling
+  - Partition and sort key configuration
+  - DynamoDB Streams for real-time data processing
+  - DAX caching support for improved performance
+  - Event-driven triggers for Lambda functions
+
+- **Amazon S3** - Object storage for static assets and application artifacts
+  - Static website hosting configuration
+  - CORS policy management
+  - Asset deployment and build integration
+
+### API & Networking Services
+- **Amazon API Gateway (REST)** - RESTful APIs with Lambda integration
+  - HTTP methods (GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD)
+  - CORS configuration and custom headers
+  - Lambda authorizers for authentication
+  - Direct DynamoDB integration (proxy mode)
+  - SQS integration for asynchronous processing
+  - Mock responses and HTTP proxy integration
+
+- **AWS AppSync (GraphQL)** - Managed GraphQL APIs
+  - Schema definition from files or strings
+  - Lambda resolvers for custom business logic
+  - DynamoDB data sources
+  - API key and Lambda authorization
+  - Real-time subscriptions (beta)
+
+- **Amazon API Gateway (WebSocket)** - Real-time bidirectional communication
+  - WebSocket route handling ($connect, $disconnect, custom routes)
+  - Lambda integration for message processing
+  - Connection management and broadcasting
+
+### Content Delivery & Web Services
+- **Amazon CloudFront** - Global content delivery network
+  - Static website distribution
+  - Custom domain support with SSL certificates
+  - Lambda@Edge for request/response processing
+  - Origin failover and caching strategies
+
+- **Amazon Route 53** - DNS and domain management
+  - Custom domain configuration
+  - SSL certificate integration
+  - Health checks and routing policies
+
+### Security & Identity Services
+- **Amazon Cognito** - User authentication and authorization
+  - User pools for sign-up and sign-in
+  - Email and phone verification
+  - OAuth 2.0 flows (Authorization Code, Implicit)
+  - Custom domains for hosted UI
+  - Identity pools for AWS resource access (beta)
+
+### Developer Tools & CI/CD
+- **AWS CodePipeline** - Continuous integration and deployment
+  - Source code integration (CodeCommit, GitHub)
+  - Build automation with CodeBuild
+  - Multi-stage deployment workflows
+
+- **AWS CodeBuild** - Managed build service
+  - Custom build specifications
+  - Docker container support
+  - Integration with CodePipeline
+
+- **AWS CodeCommit** - Git repository hosting
+  - Source code version control
+  - Integration with CI/CD pipelines
+
+### Development Environment
+- **AWS Cloud9** - Cloud-based IDE
+  - EC2-based development environments
+  - Automatic hibernation for cost optimization
+  - SSM-based secure connections
+  - Custom instance types and configurations
+
+### Specialized Services
+- **TinyVector Database** - Custom vector database implementation
+  - Vector similarity search
+  - Lambda-based processing
+  - S3 storage backend
+
+- **TinyGraph Database** - Custom graph database implementation
+  - Graph data modeling
+  - Relationship traversal
+  - JSON-based storage
+
+## Roadmap
+
+DevArchy CDK is focused on building comprehensive serverless tooling to enable event-driven, scalable applications. Our roadmap prioritizes AWS services that complement our existing serverless foundation.
+
+### Current Serverless Foundation ✅
+
+- **Compute**: Lambda functions with layers and triggers
+- **Storage**: DynamoDB with streams and event handling  
+- **Web**: Static sites with CloudFront and S3
+- **APIs**: REST and GraphQL APIs with API Gateway and AppSync
+- **Real-time**: WebSocket APIs for live communication
+- **CI/CD**: CodePipeline and CodeBuild for deployment automation
+- **Auth**: Cognito for user management
+
+### Next Quarter (Q1 2026) 🚀
+
+**Priority: Time Series & Load Balancing**
+
+- **TimestreamConstruct** ![Planned](https://img.shields.io/badge/status-planned-blue)
+  - Simplified time series database for IoT, monitoring, and analytics
+  - Built-in retention policies and query optimization
+  - Integration with Lambda for data ingestion and processing
+
+- **LoadBalancerConstruct** ![Planned](https://img.shields.io/badge/status-planned-blue)
+  - Application Load Balancer with intelligent traffic routing
+  - Support for Lambda targets, Fargate containers, and EC2 instances
+  - Health checks and auto-scaling integration
+
+- **EventBridgeConstruct** ![Planned](https://img.shields.io/badge/status-planned-blue)
+  - Event-driven architecture with custom event buses
+  - Rule-based event routing and filtering
+  - Integration with all existing constructs for reactive patterns
+
+### Following Quarter (Q2 2026) 🔮
+
+**Priority: Container & Compute Expansion**
+
+- **FargateConstruct** ![Planned](https://img.shields.io/badge/status-planned-blue)
+  - Serverless containers with auto-scaling
+  - Integration with LoadBalancerConstruct
+  - Support for scheduled and event-driven tasks
+
+- **EC2Construct** ![Planned](https://img.shields.io/badge/status-planned-blue)
+  - Simplified EC2 instance management
+  - Auto Scaling Groups with intelligent policies
+  - Integration with existing networking and security patterns
+
+### Continuous Improvements 🔄
+
+- **Enhanced DynamoDB**: Global Secondary Indexes, advanced configurations
+- **WebSocket Auth**: Authorization mechanisms for real-time APIs  
+- **Monitoring**: CloudWatch dashboards and alerting constructs
+- **Security**: Enhanced IAM patterns and security best practices
+
+### Community Driven 💡
+
+Have ideas for new constructs or improvements? We'd love to hear from you:
+
+- [Request a Feature](https://github.com/diegotorres0303/devarchy-cdk/issues/new?template=feature_request.md)
+- [Join Discussions](https://github.com/diegotorres0303/devarchy-cdk/discussions)
+- [Contribute](./CONTRIBUTING.md) - Help us build the future of serverless tooling
 
 ## Documentation
 

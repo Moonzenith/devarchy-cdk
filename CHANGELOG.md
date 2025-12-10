@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Initial open source preparation
-- Core constructs: FunctionConstruct, DynamoConstruct, RestApiConstruct, WebAppConstruct, GraphQlApiConstruct, WebSocketApiConstruct
+- Core constructs: FunctionConstruct, DynamoCostruct, RestApiConstruct, WebAppConstruct, GraphQlApiConstruct, WebSocketApiConstruct
 - Lambda function support with inline code, local files, and S3 sources
 - DynamoDB table creation with stream support
 - REST API creation with Lambda integration, CORS, and authorization

@@ -41,7 +41,7 @@ resource.addMethod('GET', integration);
 
 **DevArchy CDK:**
 ```typescript
-const table = new DynamoConstruct(this, 'MyTable');
+const table = new DynamoCostruct(this, 'MyTable');
 table.addKeys('id');
 
 const api = new RestApiConstruct(this, 'MyApi');
@@ -96,7 +96,7 @@ graph TB
     end
     
     subgraph "Database Module"
-        Dynamo[DynamoConstruct]
+        Dynamo[DynamoCostruct]
         TinyVector[TinyVectorDB]
         TinyGraph[TinyGraphDB]
     end
@@ -170,13 +170,13 @@ graph LR
 - Event source integration
 - Destination handling
 
-### DynamoConstruct
+### DynamoCostruct
 
 Simplifies DynamoDB table creation with automatic stream configuration.
 
 ```mermaid
 graph LR
-    DC[DynamoConstruct]
+    DC[DynamoCostruct]
     DC --> Keys[Partition/Sort Keys]
     DC --> Stream[DynamoDB Streams]
     DC --> DAX[DAX Cache]
@@ -308,7 +308,7 @@ sequenceDiagram
     participant Client
     participant API as RestApiConstruct
     participant Lambda as FunctionConstruct
-    participant DDB as DynamoConstruct
+    participant DDB as DynamoCostruct
     
     Client->>API: HTTP Request
     API->>Lambda: Invoke Function
@@ -341,7 +341,7 @@ Skip Lambda for simple CRUD operations to reduce latency and cost.
 sequenceDiagram
     participant Client
     participant API as RestApiConstruct
-    participant DDB as DynamoConstruct
+    participant DDB as DynamoCostruct
     
     Client->>API: HTTP Request
     API->>DDB: Direct DynamoDB Call
@@ -367,7 +367,7 @@ DynamoDB Streams trigger Lambda functions for asynchronous processing.
 sequenceDiagram
     participant Client
     participant API as RestApiConstruct
-    participant DDB as DynamoConstruct
+    participant DDB as DynamoCostruct
     participant Stream as DynamoDB Stream
     participant Lambda as FunctionConstruct
     
@@ -422,7 +422,7 @@ sourceFn.then(successFn)
 Full control over business logic with Lambda functions.
 
 ```typescript
-const table = new DynamoConstruct(this, 'UsersTable');
+const table = new DynamoCostruct(this, 'UsersTable');
 table.addKeys('userId');
 
 const api = new RestApiConstruct(this, 'UsersApi');

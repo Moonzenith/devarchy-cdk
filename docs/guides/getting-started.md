@@ -67,14 +67,14 @@ Open `lib/my-serverless-app-stack.ts` and replace the contents with:
 ```typescript
 import { Stack, StackProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { RestApiConstruct, FunctionConstruct, DynamoConstruct } from 'devarchy-cdk';
+import { RestApiConstruct, FunctionConstruct, DynamoCostruct } from 'devarchy-cdk';
 
 export class MyServerlessAppStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
 
     // Create a DynamoDB table for tasks
-    const tasksTable = new DynamoConstruct(this, 'TasksTable');
+    const tasksTable = new DynamoCostruct(this, 'TasksTable');
     tasksTable.addKeys('taskId');
 
     // Create a REST API

@@ -1,10 +1,10 @@
-# DynamoConstruct
+# DynamoCostruct
 
 Simplified DynamoDB table wrapper that makes it easy to create and configure DynamoDB tables with streams and event handlers.
 
 ## Overview
 
-`DynamoConstruct` provides a fluent API for creating DynamoDB tables with automatic stream configuration, DAX caching support, and easy event handler setup.
+`DynamoCostruct` provides a fluent API for creating DynamoDB tables with automatic stream configuration, DAX caching support, and easy event handler setup.
 
 ## Constructor
 
@@ -20,9 +20,9 @@ constructor(scope: Construct, id: string)
 ### Example
 
 ```typescript
-import { DynamoConstruct } from 'devarchy-cdk';
+import { DynamoCostruct } from 'devarchy-cdk';
 
-const table = new DynamoConstruct(this, 'MyTable');
+const table = new DynamoCostruct(this, 'MyTable');
 ```
 
 ## Methods
@@ -52,14 +52,14 @@ addKeys(partitionKey: string, sortKey?: string): void
 **Partition Key Only:**
 
 ```typescript
-const table = new DynamoConstruct(this, 'UsersTable');
+const table = new DynamoCostruct(this, 'UsersTable');
 table.addKeys('userId');
 ```
 
 **Partition and Sort Key:**
 
 ```typescript
-const table = new DynamoConstruct(this, 'OrdersTable');
+const table = new DynamoCostruct(this, 'OrdersTable');
 table.addKeys('customerId', 'orderId');
 ```
 
@@ -86,7 +86,7 @@ createDax(subnetIds: string[], securityGroupIds: string[]): void
 #### Example
 
 ```typescript
-const table = new DynamoConstruct(this, 'CachedTable');
+const table = new DynamoCostruct(this, 'CachedTable');
 table.addKeys('id');
 table.createDax(
   ['subnet-12345', 'subnet-67890'],
@@ -146,7 +146,7 @@ fn.trigger(table.table);  // Manually attach to stream
 **Old Way (Deprecated):**
 
 ```typescript
-const orders = new DynamoConstruct(this, 'UsersTable');
+const orders = new DynamoCostruct(this, 'UsersTable');
 orders.addKeys('userId');
 
 // ❌ Deprecated - limited configuration options
@@ -158,7 +158,7 @@ orders.on('userChanged', './lambda/handler');
 Use FunctionConstruct with `.trigger()` for full control:
 
 ```typescript
-const orders = new DynamoConstruct(this, 'OrdersTable');
+const orders = new DynamoCostruct(this, 'OrdersTable');
 orders.addKeys('orderId');
 
 const errorQueue = new Queue(this, 'ErrorQueue');
@@ -219,7 +219,7 @@ The DAX cluster. Available after calling `createDax()`.
 Grant Lambda functions access to the table:
 
 ```typescript
-const table = new DynamoConstruct(this, 'MyTable');
+const table = new DynamoCostruct(this, 'MyTable');
 table.addKeys('id');
 
 const fn = new FunctionConstruct(this, 'MyFunction');
@@ -236,7 +236,7 @@ fn.code('./lambda/handler', {
 Use with RestApiConstruct for direct DynamoDB integration:
 
 ```typescript
-const table = new DynamoConstruct(this, 'UsersTable');
+const table = new DynamoCostruct(this, 'UsersTable');
 table.addKeys('userId');
 
 const api = new RestApiConstruct(this, 'MyApi');
@@ -251,7 +251,7 @@ api.post('/users').dynamodb(table.table);
 Process table changes with Lambda using FunctionConstruct:
 
 ```typescript
-const table = new DynamoConstruct(this, 'EventsTable');
+const table = new DynamoCostruct(this, 'EventsTable');
 table.addKeys('eventId', 'timestamp');
 
 // Create Lambda to process all changes
@@ -282,14 +282,14 @@ processFn.trigger(table.table);
 ```typescript
 import { Stack, Duration } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { DynamoConstruct, FunctionConstruct, RestApiConstruct } from 'devarchy-cdk';
+import { DynamoCostruct, FunctionConstruct, RestApiConstruct } from 'devarchy-cdk';
 
 export class MyStack extends Stack {
   constructor(scope: Construct, id: string) {
     super(scope, id);
 
     // Create table with partition and sort key
-    const ordersTable = new DynamoConstruct(this, 'OrdersTable');
+    const ordersTable = new DynamoCostruct(this, 'OrdersTable');
     ordersTable.addKeys('customerId', 'orderId');
 
     // Create stream handler for order processing

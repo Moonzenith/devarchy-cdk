@@ -84,7 +84,7 @@ There are many ways to contribute to DevArchy CDK:
 
 ### Naming Conventions
 
-- **Classes**: PascalCase (e.g., `FunctionConstruct`, `DynamoConstruct`)
+- **Classes**: PascalCase (e.g., `FunctionConstruct`, `DynamoCostruct`)
 - **Methods**: camelCase (e.g., `addRoute`, `createLayer`)
 - **Constants**: UPPER_SNAKE_CASE (e.g., `DEFAULT_TIMEOUT`)
 - **Files**: kebab-case (e.g., `function-construct.ts`)

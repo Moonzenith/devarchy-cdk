@@ -7,7 +7,7 @@ This example demonstrates how to build a complete CRUD REST API using DevArchy C
 This example uses:
 - **RestApiConstruct** - API Gateway REST API with CORS enabled
 - **FunctionConstruct** - Lambda functions for business logic
-- **DynamoConstruct** - DynamoDB table for data storage
+- **DynamoCostruct** - DynamoDB table for data storage
 
 ## What's Included
 
@@ -310,6 +310,6 @@ getUsersFn.code('./functions/get-users', {
 ## Learn More
 
 - [RestApiConstruct Documentation](../../docs/api/RestApiConstruct.md)
-- [FunctionConstruct Documentation](../../docs/compute/FunctionConstruct.md)
-- [DynamoConstruct Documentation](../../docs/database/DynamoConstruct.md)
+- [FunctionConstruct Documentation](../../docs/api/FunctionConstruct.md)
+- [DynamoCostruct Documentation](../../docs/api/DynamoCostruct.md)
 - [DevArchy CDK GitHub](https://github.com/diegotorres0303/devarchy-cdk)
