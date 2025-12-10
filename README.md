@@ -20,8 +20,78 @@ DevArchy CDK is a library of high-level AWS CDK constructs designed to make clou
 
 ## Installation
 
+### NPM Installation
+
+```bash
+npm install devarchy-cdk
+```
+
+### Peer Dependencies
+
+DevArchy CDK requires the following peer dependencies to be installed in your project:
+
+```bash
+npm install aws-cdk-lib constructs
+```
+
+**Required versions:**
+- `aws-cdk-lib`: ^2.0.0 or higher
+- `constructs`: ^10.0.0 or higher
+- `node`: >=16.0.0
+
+### Complete Installation
+
+For new projects, install all dependencies at once:
+
 ```bash
 npm install devarchy-cdk aws-cdk-lib constructs
+```
+
+### TypeScript Support
+
+DevArchy CDK is written in TypeScript and includes full type definitions. No additional `@types` packages are needed.
+
+## Import Patterns
+
+DevArchy CDK supports multiple import patterns to suit your preferences and enable tree-shaking:
+
+### Named Imports (Recommended)
+
+```typescript
+import { RestApiConstruct, FunctionConstruct, DynamoConstruct } from 'devarchy-cdk';
+```
+
+### Individual Construct Imports (Tree-shaking Friendly)
+
+```typescript
+import { RestApiConstruct } from 'devarchy-cdk/dist/api/rest';
+import { FunctionConstruct } from 'devarchy-cdk/dist/compute/lambda';
+import { DynamoConstruct } from 'devarchy-cdk/dist/database/dynamo';
+```
+
+### Category-based Imports
+
+```typescript
+// Import all API constructs
+import * as DevArchyApi from 'devarchy-cdk/dist/api';
+const api = new DevArchyApi.RestApiConstruct(this, 'MyApi');
+
+// Import all database constructs  
+import * as DevArchyDb from 'devarchy-cdk/dist/database';
+const table = new DevArchyDb.DynamoConstruct(this, 'MyTable');
+```
+
+### TypeScript Types
+
+All construct props and interfaces are exported alongside the constructs:
+
+```typescript
+import { 
+  RestApiConstruct, 
+  RestApiConstructProps,
+  FunctionConstruct,
+  FunctionConstructProps 
+} from 'devarchy-cdk';
 ```
 
 ## Quick Start
@@ -31,14 +101,14 @@ Here's a simple example that creates a REST API with Lambda and DynamoDB:
 ```typescript
 import { Stack, StackProps } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { RestApiConstruct, FunctionConstruct, DynamoCostruct } from 'devarchy-cdk';
+import { RestApiConstruct, FunctionConstruct, DynamoConstruct } from 'devarchy-cdk';
 
 export class MyStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
 
     // Create a DynamoDB table
-    const usersTable = new DynamoCostruct(this, 'UsersTable');
+    const usersTable = new DynamoConstruct(this, 'UsersTable');
     usersTable.addKeys('userId', 'timestamp');
 
     // Create a REST API
@@ -86,12 +156,12 @@ fn.code(async (event) => {
 - ✅ VPC configuration
 - ✅ Environment variables
 
-### DynamoCostruct ![Stable](https://img.shields.io/badge/maturity-stable-green)
+### DynamoConstruct ![Stable](https://img.shields.io/badge/maturity-stable-green)
 
 Easy DynamoDB table creation with stream support and event handlers.
 
 ```typescript
-const table = new DynamoCostruct(this, 'MyTable');
+const table = new DynamoConstruct(this, 'MyTable');
 table.addKeys('pk', 'sk');
 
 // Add stream handler
@@ -273,7 +343,7 @@ webapp
 
 While DevArchy CDK provides powerful abstractions, there are some current limitations to be aware of:
 
-### DynamoCostruct
+### DynamoConstruct
 - Global secondary indexes (GSI) are not yet supported
 - Local secondary indexes (LSI) are not yet supported
 - Advanced table configurations (point-in-time recovery, encryption) use CDK defaults
@@ -477,11 +547,63 @@ Check out the [examples](./examples/) directory for complete working examples:
 - [Fullstack Application](./examples/fullstack-app/) - Complete app with frontend, backend, and auth
 - [Serverless Backend](./examples/serverless-backend/) - Event-driven architecture with WebSockets
 
+## TypeScript Configuration
+
+DevArchy CDK is built with TypeScript and provides full type safety. Here's the recommended TypeScript configuration for your CDK project:
+
+### tsconfig.json
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "lib": ["ES2020"],
+    "declaration": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": false,
+    "inlineSourceMap": true,
+    "inlineSources": true,
+    "experimentalDecorators": true,
+    "strictPropertyInitialization": false,
+    "typeRoots": ["./node_modules/@types"]
+  },
+  "exclude": ["cdk.out"]
+}
+```
+
+### Package.json Scripts
+
+Add these scripts to your `package.json` for a smooth development experience:
+
+```json
+{
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "jest",
+    "cdk": "cdk",
+    "deploy": "cdk deploy",
+    "diff": "cdk diff",
+    "synth": "cdk synth"
+  }
+}
+```
+
 ## Requirements
 
-- Node.js >= 14.x
-- AWS CDK >= 2.0.0
-- An AWS account with appropriate permissions
+- **Node.js**: >=16.0.0
+- **AWS CDK**: ^2.0.0 (peer dependency)
+- **Constructs**: ^10.0.0 (peer dependency)
+- **TypeScript**: ^4.9.0 or higher (recommended)
+- **AWS Account**: With appropriate permissions for the services you plan to use
 
 ## Contributing
 
@@ -490,6 +612,59 @@ We welcome contributions! Please see our [Contributing Guide](./CONTRIBUTING.md)
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
+
+## Troubleshooting
+
+### Common Installation Issues
+
+**Peer dependency warnings:**
+```bash
+npm WARN devarchy-cdk@0.2.7 requires a peer of aws-cdk-lib@^2.0.0 but none is installed.
+```
+**Solution:** Install the required peer dependencies:
+```bash
+npm install aws-cdk-lib constructs
+```
+
+**TypeScript compilation errors:**
+```
+Cannot find module 'devarchy-cdk' or its corresponding type declarations.
+```
+**Solution:** Ensure TypeScript can find the package:
+1. Check that `devarchy-cdk` is in your `package.json` dependencies
+2. Run `npm install` to ensure the package is installed
+3. Restart your TypeScript language server
+
+**Import errors:**
+```
+Module '"devarchy-cdk"' has no exported member 'RestApiConstruct'
+```
+**Solution:** Check your import syntax and ensure you're using the correct construct names:
+```typescript
+// Correct
+import { RestApiConstruct } from 'devarchy-cdk';
+
+// Incorrect
+import { RestApi } from 'devarchy-cdk';
+```
+
+### Version Compatibility
+
+| DevArchy CDK | AWS CDK | Node.js | TypeScript |
+|--------------|---------|---------|------------|
+| ^0.2.0       | ^2.0.0  | >=16.0  | ^4.9.0     |
+
+### Getting Help
+
+If you encounter issues not covered here:
+
+1. Check the [troubleshooting guide](./docs/troubleshooting.md)
+2. Search [existing issues](https://github.com/diegotorres0303/devarchy-cdk/issues)
+3. Create a [new issue](https://github.com/diegotorres0303/devarchy-cdk/issues/new) with:
+   - Your Node.js version (`node --version`)
+   - Your npm version (`npm --version`)
+   - Your package.json dependencies
+   - The complete error message
 
 ## Support
 

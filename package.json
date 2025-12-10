@@ -2,19 +2,38 @@
   "name": "devarchy-cdk",
   "version": "0.2.7",
   "description": "Simplified AWS CDK constructs for fullstack developers - build cloud infrastructure with minimal AWS knowledge",
-  "types": "dist/index.d.ts",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "build": "tsc && cp package.json dist/package.json",
-    "deploy": "echo \"deploying to prod\"",
-    "watch": "tsc --watch",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "npm run clean && npx tsc -p tsconfig.build.json",
+    "clean": "npx rimraf dist",
+    "dev": "npx tsc -p tsconfig.build.json --watch",
+    "test": "jest",
+    "test:build": "npm run build && npm run test:package",
+    "test:package": "node scripts/test-package.js",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "format": "prettier --write src/**/*.ts",
+    "prepublishOnly": "npm run build && npm run test:build",
+    "version": "npm run build && git add dist",
+    "postversion": "git push && git push --tags",
+    "version:bump": "node scripts/version.js",
+    "publish:release": "node scripts/publish.js",
+    "publish:dry-run": "node scripts/publish.js --dry-run"
   },
   "keywords": [
     "aws",
     "cdk",
     "infrastructure",
     "constructs",
+    "typescript",
+    "serverless",
     "lambda",
     "dynamodb",
     "api-gateway",
@@ -23,7 +42,6 @@
     "appsync",
     "graphql",
     "websocket",
-    "serverless",
     "fullstack",
     "devops",
     "cloud",
@@ -32,15 +50,6 @@
   ],
   "author": "Diego Torres",
   "license": "MIT",
-  "dependencies": {
-    "@aws-cdk/aws-cognito-identitypool-alpha": "^2.133.0-alpha.0",
-    "@aws-sdk/client-bedrock-runtime": "^3.654.0",
-    "@aws-sdk/client-s3": "^3.654.0",
-    "@lancedb/lancedb": "^0.10.0",
-    "@langchain/textsplitters": "^0.1.0",
-    "llm-chunk": "^0.0.1",
-    "vectordb": "^0.10.0"
-  },
   "repository": {
     "type": "git",
     "url": "https://github.com/diegotorres0303/devarchy-cdk.git"
@@ -49,14 +58,30 @@
     "url": "https://github.com/diegotorres0303/devarchy-cdk/issues"
   },
   "homepage": "https://github.com/diegotorres0303/devarchy-cdk#readme",
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE",
-    "CHANGELOG.md"
-  ],
+  "engines": {
+    "node": ">=16.0.0"
+  },
   "peerDependencies": {
     "aws-cdk-lib": "^2.0.0",
     "constructs": "^10.0.0"
+  },
+  "devDependencies": {
+    "@aws-cdk/aws-cognito-identitypool-alpha": "^2.133.0-alpha.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.654.0",
+    "@aws-sdk/client-s3": "^3.654.0",
+    "@lancedb/lancedb": "^0.10.0",
+    "@langchain/textsplitters": "^0.1.0",
+    "llm-chunk": "^0.0.1",
+    "vectordb": "^0.10.0",
+    "@types/node": "^18.0.0",
+    "@typescript-eslint/eslint-plugin": "^5.0.0",
+    "@typescript-eslint/parser": "^5.0.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0",
+    "@types/jest": "^29.0.0",
+    "ts-jest": "^29.0.0",
+    "prettier": "^2.8.0",
+    "rimraf": "^4.0.0",
+    "typescript": "^5.9.3"
   }
 }
