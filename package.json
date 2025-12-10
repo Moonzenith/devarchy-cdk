@@ -53,12 +53,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/diegotorres0303/devarchy-cdk.git"
+    "url": "https://github.com/diegotorres03/devarchy-cdk.git"
   },
   "bugs": {
-    "url": "https://github.com/diegotorres0303/devarchy-cdk/issues"
+    "url": "https://github.com/diegotorres03/devarchy-cdk/issues"
   },
-  "homepage": "https://github.com/diegotorres0303/devarchy-cdk#readme",
+  "homepage": "https://github.com/diegotorres03/devarchy-cdk#readme",
   "engines": {
     "node": ">=18.0.0"
   },
