@@ -253,6 +253,14 @@ onViewerRequest(handlerCode: string): WebAppConstruct
 
 `WebAppConstruct` - Returns this for chaining
 
+#### Important: us-east-1 Requirement
+
+**Lambda@Edge functions must be deployed in the us-east-1 region.** This is an AWS requirement because CloudFront's global infrastructure is managed from us-east-1.
+
+If your stack is in a different region (e.g., us-east-2), you have two options:
+1. **Deploy your entire stack in us-east-1**: `cdk deploy --region us-east-1`
+2. **Skip Lambda@Edge functions** until you can deploy in us-east-1
+
 #### Note
 
 Currently, this method only accepts handler code as a string and creates a Lambda function internally with a 3-second timeout. Lambda@Edge functions are regular `Lambda.Function` instances with special constraints (must be in us-east-1, size limits, timeout limits).
@@ -313,6 +321,72 @@ webapp
     
     return request;
   }`);
+```
+
+**Mock API Response (No S3 Assets Needed):**
+
+```typescript
+webapp
+  .path('/api/*')
+  .onViewerRequest(`async (event) => {
+    const request = event.Records[0].cf.request;
+    
+    // Return mock JSON response directly from Lambda@Edge
+    return {
+      status: '200',
+      statusDescription: 'OK',
+      headers: {
+        'content-type': [{
+          key: 'Content-Type',
+          value: 'application/json'
+        }],
+        'access-control-allow-origin': [{
+          key: 'Access-Control-Allow-Origin',
+          value: '*'
+        }]
+      },
+      body: JSON.stringify({
+        success: true,
+        message: 'Hello from Lambda@Edge!',
+        path: request.uri,
+        method: request.method,
+        timestamp: new Date().toISOString()
+      })
+    };
+  }`);
+```
+
+**Mock HTML Page:**
+
+```typescript
+webapp
+  .path('/test/*')
+  .onViewerRequest(\`async (event) => {
+    const request = event.Records[0].cf.request;
+    
+    return {
+      status: '200',
+      statusDescription: 'OK',
+      headers: {
+        'content-type': [{
+          key: 'Content-Type',
+          value: 'text/html'
+        }]
+      },
+      body: \\\`
+        <!DOCTYPE html>
+        <html>
+        <head><title>Lambda@Edge Test</title></head>
+        <body>
+          <h1>Hello from Lambda@Edge!</h1>
+          <p>URI: \\\${request.uri}</p>
+          <p>Method: \\\${request.method}</p>
+          <p>Timestamp: \\\${new Date().toISOString()}</p>
+        </body>
+        </html>
+      \\\`
+    };
+  }\`);
 ```
 
 ### onViewerResponse()
@@ -576,6 +650,80 @@ Lambda@Edge functions receive events with this structure:
   }]
 }
 ```
+
+## Lambda@Edge Logging and Debugging
+
+### Finding Lambda@Edge Logs
+
+Lambda@Edge logs appear in **CloudWatch Logs in the region where the edge location executed the function**, not necessarily where you deployed it.
+
+#### Common Log Locations:
+- **us-east-1** (N. Virginia) - Most US traffic
+- **us-west-2** (Oregon) - West Coast US traffic
+- **eu-west-1** (Ireland) - European traffic
+- **ap-southeast-1** (Singapore) - Asian traffic
+
+#### Log Group Naming Pattern:
+```
+/aws/lambda/us-east-1.YourStack-WebApp-path-EventType-XXXXX
+/aws/lambda/us-west-2.YourStack-WebApp-path-EventType-XXXXX
+```
+
+#### Finding Logs Across Regions:
+
+**Method 1: CloudWatch Insights (Recommended)**
+1. Go to CloudWatch → Logs → Insights
+2. Select multiple regions in the dropdown
+3. Search for your function logs:
+```sql
+fields @timestamp, @message
+| filter @message like /Lambda@Edge/
+| sort @timestamp desc
+| limit 100
+```
+
+**Method 2: Check Multiple Regions**
+Check CloudWatch Logs in these regions based on your location:
+- US users: us-east-1, us-west-2
+- European users: eu-west-1, eu-central-1
+- Asian users: ap-southeast-1, ap-northeast-1
+
+**Method 3: AWS CLI**
+```bash
+# Search for Lambda@Edge log groups across regions
+aws logs describe-log-groups --query 'logGroups[?contains(logGroupName, `YourStack-WebApp`)]' --region us-east-1
+aws logs describe-log-groups --query 'logGroups[?contains(logGroupName, `YourStack-WebApp`)]' --region us-west-2
+```
+
+### Testing Lambda@Edge Functions
+
+#### Mock Responses for Testing
+You can return complete responses from Lambda@Edge without needing S3 assets:
+
+```typescript
+// Test URL: https://your-domain.com/api/test
+webapp
+  .path('/api/*')
+  .onViewerRequest(`async (event) => {
+    console.log('Lambda@Edge triggered!', JSON.stringify(event, null, 2));
+    
+    return {
+      status: '200',
+      statusDescription: 'OK',
+      headers: {
+        'content-type': [{ key: 'Content-Type', value: 'application/json' }]
+      },
+      body: JSON.stringify({ message: 'Hello from Lambda@Edge!' })
+    };
+  }`);
+```
+
+#### Debugging Tips
+1. **Add extensive logging** - Use `console.log()` liberally
+2. **Wait 2-5 minutes** - Logs can take time to appear
+3. **Test from different locations** - Logs may appear in different regions
+4. **Use simple test cases first** - Start with basic request/response logging
+5. **Check function creation** - Verify functions appear in us-east-1 Lambda console
 
 ## Best Practices
 

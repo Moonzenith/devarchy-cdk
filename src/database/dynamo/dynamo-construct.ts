@@ -2,7 +2,7 @@ import {
   aws_iam as iam,
   aws_dynamodb as Dynamo,
   aws_dax as Dax,
-  // aws_lambda as Lambda,
+  aws_lambda as Lambda,
   // aws_lambda_event_sources as LambdaEventSources,
   CfnOutput,
   PhysicalName,
@@ -17,6 +17,7 @@ const unimplementedError = 'this method hasn`t been implemented, feel free to co
 
 
 export class DynamoCostruct extends Construct {
+  private eventSourceCounter = 0;
 
   // static operations = {
   //     INSERT: 'Insert',
@@ -110,11 +111,106 @@ export class DynamoCostruct extends Construct {
 
   }
 
-  on(eventName: string, handlerCode: string) {
-    const fn = new FunctionConstruct(this, `${eventName}_handler`);
-    fn.handler(handlerCode);
-    if (!this.table) return;
-    fn.trigger(this.table);
+  // Enhanced on() method with filter and options support
+  private currentFilter?: any;
+  private currentOptions?: {
+    batchSize?: number;
+    startingPosition?: 'LATEST' | 'TRIM_HORIZON';
+  };
+
+  /**
+   * Create a Lambda function that triggers on DynamoDB stream events
+   * @param eventName - Name for the event handler
+   * @param handlerFn - FunctionConstruct instance to use as handler
+   * @returns this for method chaining
+   */
+  on(eventName: string, handlerFn: FunctionConstruct): this {
+    
+    if (!this.table) {
+      throw new Error('Cannot add event handler: Table has not been created yet');
+    }
+
+    // Ensure the table has streams enabled
+    if (!this.table.tableStreamArn) {
+      throw new Error('Cannot add event handler: Table streams are not enabled');
+    }
+
+    // Grant the Lambda function permission to read from the stream
+    this.table.grantStreamRead(handlerFn.handlerFn!);
+
+    // Create unique construct ID to avoid collisions
+    const eventSourceCounterFiltered = this.currentFilter 
+      ? `${eventName}EventSource${this.eventSourceCounter}Filtered`
+      : `${eventName}EventSource${this.eventSourceCounter}`;
+    
+    this.eventSourceCounter++;
+
+    // Create event source mapping
+    const eventSourceMapping = new Lambda.EventSourceMapping(this, eventSourceCounterFiltered, {
+      eventSourceArn: this.table.tableStreamArn,
+      target: handlerFn.handlerFn!,
+      batchSize: this.currentOptions?.batchSize || 1,
+      startingPosition: this.currentOptions?.startingPosition === 'TRIM_HORIZON' 
+        ? Lambda.StartingPosition.TRIM_HORIZON 
+        : Lambda.StartingPosition.LATEST,
+    });
+
+    // Add filter criteria if specified (using CfnEventSourceMapping for proper filter support)
+    if (this.currentFilter) {
+      const cfnEventSourceMapping = eventSourceMapping.node.defaultChild as Lambda.CfnEventSourceMapping;
+      cfnEventSourceMapping.addPropertyOverride('FilterCriteria', {
+        Filters: [{
+          Pattern: JSON.stringify(this.currentFilter)
+        }]
+      });
+    }
+
+    // Reset filter and options for next chain
+    this.currentFilter = undefined;
+    this.currentOptions = undefined;
+
+    return this;
+  }
+
+  /**
+   * Add filter criteria for the next event source mapping
+   * @param filterPattern - Filter pattern object
+   * @returns this for method chaining
+   * 
+   * @example
+   * // Filter by processing mode
+   * .filter({ NewImage: { processingMode: { S: ["VOID_ONLY"] } } })
+   * 
+   * // Filter by multiple conditions (AND)
+   * .filter({
+   *   NewImage: {
+   *     processingMode: { S: ["VOID_ONLY"] },
+   *     hasAttachment59: { BOOL: [true] }
+   *   }
+   * })
+   */
+  filter(filterPattern: any): this {
+    this.currentFilter = filterPattern;
+    return this;
+  }
+
+  /**
+   * Set options for the next event source mapping
+   * @param options - Configuration options for the event source
+   * @returns this for method chaining
+   * 
+   * @example
+   * .withOptions({
+   *   batchSize: 10,
+   *   startingPosition: 'LATEST'
+   * })
+   */
+  withOptions(options: {
+    batchSize?: number;
+    startingPosition?: 'LATEST' | 'TRIM_HORIZON';
+  }): this {
+    this.currentOptions = options;
+    return this;
   }
 
   //   addStreamHandler(scope: string | string[], code: Function | string, options: any) {

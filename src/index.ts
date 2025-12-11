@@ -42,6 +42,9 @@ export { DynamoCostruct } from './database/dynamo';
 // Import directly from './database/tiny-vector' if needed
 // export { TinyVectorDBConstruct } from './database/tiny-vector';
 
+// Storage constructs
+export { BucketConstruct, EventType } from './storage';
+
 // Web application constructs
 export { WebAppConstruct } from './webapp';
 export { WebIDEConstruct } from './web-ide';

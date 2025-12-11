@@ -6,6 +6,7 @@ This directory contains detailed API documentation for all DevArchy CDK construc
 
 - [FunctionConstruct](./FunctionConstruct.md) - Simplified Lambda function wrapper
 - [DynamoCostruct](./DynamoCostruct.md) - Simplified DynamoDB table wrapper
+- [BucketConstruct](./BucketConstruct.md) - Simplified S3 bucket wrapper
 - [RestApiConstruct](./RestApiConstruct.md) - Simplified API Gateway REST API wrapper
 - [WebAppConstruct](./WebAppConstruct.md) - Simplified CloudFront + S3 static website hosting
 - [GraphQlApiConstruct](./GraphQlApiConstruct.md) - Simplified AppSync GraphQL API wrapper

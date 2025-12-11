@@ -96,86 +96,202 @@ table.createDax(
 
 ### on()
 
-**⚠️ Deprecated:** Use `FunctionConstruct.trigger()` instead for better flexibility and control.
-
-Create a Lambda function that triggers on DynamoDB stream events.
+Create a Lambda function that triggers on DynamoDB stream events with advanced filtering and configuration options.
 
 ```typescript
-on(eventName: string, handlerCode: string): void
+on(eventName: string, handlerFn: FunctionConstruct): this
 ```
 
 #### Parameters
 
-- `eventName` - Name for the event handler (used in function naming)
-- `handlerCode` - Lambda function code as string, local path, or S3 URL
+- `eventName` - Name for the event handler (used in construct naming)
+- `handlerFn` - FunctionConstruct instance to use as the event handler
+
+#### Returns
+
+`this` - Returns this for method chaining with `.filter()` and `.withOptions()`
 
 #### Behavior
 
-- Creates a FunctionConstruct with the provided handler code
-- Automatically configures DynamoDB stream as event source
+- Configures DynamoDB stream as event source for the provided Lambda function
 - Grants stream read permissions to the Lambda function
-- Starts reading from TRIM_HORIZON position
+- Supports advanced filtering and configuration through method chaining
+- Creates unique event source mappings to avoid collisions
 
-#### Why Deprecated?
+#### Method Chaining
 
-This method is limited because it:
-- Only accepts string handler code
-- Doesn't support advanced Lambda configuration (layers, destinations, VPC, custom timeout, etc.)
-- Creates the function internally with no control over its configuration
+The `on()` method supports fluent API chaining with:
 
-**Recommended Alternative:** Create a FunctionConstruct separately and use its `.trigger()` method:
+- `.filter(pattern)` - Add filter criteria for stream events
+- `.withOptions(options)` - Configure batch size and starting position
+
+#### Examples
+
+**Basic Stream Handler:**
 
 ```typescript
-const table = new DynamoConstruct(this, 'MyTable');
-table.addKeys('id');
+const table = new DynamoCostruct(this, 'UsersTable');
+table.addKeys('userId');
 
-// For advanced configuration, create FunctionConstruct separately
-const fn = new FunctionConstruct(this, 'MyHandler');
-fn.useLayer('my-layer')
-  .catch(errorQueue)
-  .code('./lambda/handler', {
+const processFn = new FunctionConstruct(this, 'ProcessUser');
+processFn.code('./lambda/process-user');
+
+// Simple stream handler
+table.on('userChanged', processFn);
+```
+
+**With Filtering:**
+
+```typescript
+const table = new DynamoCostruct(this, 'OrdersTable');
+table.addKeys('orderId');
+
+const voidProcessorFn = new FunctionConstruct(this, 'VoidProcessor');
+voidProcessorFn.code('./lambda/process-void');
+
+// Only process VOID_ONLY records
+table
+  .filter({
+    NewImage: {
+      processingMode: { S: ["VOID_ONLY"] }
+    }
+  })
+  .on('voidProcessing', voidProcessorFn);
+```
+
+**With Multiple Conditions (AND):**
+
+```typescript
+// Filter by multiple conditions
+table
+  .filter({
+    NewImage: {
+      processingMode: { S: ["VOID_ONLY"] },
+      hasAttachment59: { BOOL: [true] }
+    }
+  })
+  .on('complexProcessing', complexProcessorFn);
+```
+
+**With Options:**
+
+```typescript
+// Configure batch size and starting position
+table
+  .withOptions({
+    batchSize: 10,
+    startingPosition: 'LATEST'
+  })
+  .on('batchProcessor', batchProcessorFn);
+```
+
+**Combined Filtering and Options:**
+
+```typescript
+const table = new DynamoCostruct(this, 'EventsTable');
+table.addKeys('eventId');
+
+const normalProcessorFn = new FunctionConstruct(this, 'NormalProcessor');
+normalProcessorFn.code('./lambda/normal-processing');
+
+const voidProcessorFn = new FunctionConstruct(this, 'VoidProcessor');
+voidProcessorFn.code('./lambda/void-processing');
+
+// Normal processing (no VOID or ADJUSTMENT attachments)
+table
+  .filter({
+    NewImage: {
+      processingType: { S: ["NORMAL"] }
+    }
+  })
+  .withOptions({
+    batchSize: 1,
+    startingPosition: 'TRIM_HORIZON'
+  })
+  .on('normalProcessing', normalProcessorFn);
+
+// VOID processing (filtered)
+table
+  .filter({
+    NewImage: {
+      processingType: { S: ["VOID"] }
+    }
+  })
+  .on('voidProcessing', voidProcessorFn);
+```
+
+#### Filter Patterns
+
+Filter patterns follow DynamoDB stream event structure:
+
+```typescript
+// Filter by event type
+.filter({
+  eventName: ["INSERT", "MODIFY"]
+})
+
+// Filter by attribute values
+.filter({
+  NewImage: {
+    status: { S: ["ACTIVE"] },
+    amount: { N: [{ "numeric": [">", 100] }] }
+  }
+})
+
+// Filter by existence of attributes
+.filter({
+  NewImage: {
+    email: { "exists": true }
+  }
+})
+```
+
+#### Configuration Options
+
+```typescript
+interface StreamOptions {
+  batchSize?: number;                    // 1-100, default: 1
+  startingPosition?: 'LATEST' | 'TRIM_HORIZON';  // default: 'LATEST'
+}
+```
+
+- `batchSize` - Number of records to process in each batch (1-100)
+- `startingPosition` - Where to start reading from the stream
+  - `LATEST` - Start with new records only
+  - `TRIM_HORIZON` - Start from the oldest available record
+
+#### Advanced Example with Destinations
+
+```typescript
+const table = new DynamoCostruct(this, 'OrdersTable');
+table.addKeys('customerId', 'orderId');
+
+const successQueue = new Queue(this, 'SuccessQueue');
+const errorQueue = new Queue(this, 'ErrorQueue');
+
+// Create processor with destinations
+const orderProcessorFn = new FunctionConstruct(this, 'OrderProcessor');
+orderProcessorFn
+  .then(successQueue)    // Success destination
+  .catch(errorQueue)     // Error destination
+  .code('./lambda/process-order', {
     timeout: Duration.seconds(60),
     memorySize: 1024
   });
 
-fn.trigger(table.table);  // Manually attach to stream
-```
-
-#### Examples
-
-**Old Way (Deprecated):**
-
-```typescript
-const orders = new DynamoCostruct(this, 'UsersTable');
-orders.addKeys('userId');
-
-// ❌ Deprecated - limited configuration options
-orders.on('userChanged', './lambda/handler');
-```
-
-**New Way (Recommended):**
-
-Use FunctionConstruct with `.trigger()` for full control:
-
-```typescript
-const orders = new DynamoCostruct(this, 'OrdersTable');
-orders.addKeys('orderId');
-
-const errorQueue = new Queue(this, 'ErrorQueue');
-
-// Create function with advanced configuration
-const processorFn = new FunctionConstruct(this, 'OrderProcessor');
-processorFn
-  .useLayer('dependencies')
-  .catch(errorQueue)
-  .code('./lambda/process-order', {
-    timeout: Duration.seconds(60),
-    memorySize: 1024,
-    env: { TABLE_NAME: orders.table.tableName }
-  });
-
-// Manually attach to DynamoDB stream
-processorFn.trigger(orders.table);
+// Set up filtered stream processing
+table
+  .filter({
+    NewImage: {
+      status: { S: ["PENDING"] },
+      priority: { S: ["HIGH"] }
+    }
+  })
+  .withOptions({
+    batchSize: 5,
+    startingPosition: 'TRIM_HORIZON'
+  })
+  .on('highPriorityOrders', orderProcessorFn);
 ```
 
 ### addIndex()

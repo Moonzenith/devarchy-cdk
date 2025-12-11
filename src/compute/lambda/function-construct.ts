@@ -301,7 +301,6 @@ export class FunctionConstruct extends Construct implements IAM.IGrantable {
       ],
     })
 
-    // @ts-ignore
     const invokeLambdaRole = new IAM.Role(this, name, {
       assumedBy: new IAM.ServicePrincipal(servicePrincipal),
       inlinePolicies: {

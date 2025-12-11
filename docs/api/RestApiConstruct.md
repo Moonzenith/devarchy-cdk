@@ -300,6 +300,10 @@ Direct API Gateway to DynamoDB integration without Lambda.
 })
 ```
 
+#### ⚠️ Important: IAM Permissions Required
+
+**The `access` parameter is required** for DynamoDB integrations to work properly. Without it, you'll get `AccessDeniedException` errors because API Gateway won't have permission to access your DynamoDB table.
+
 #### Automatic Action Mapping
 
 The integration automatically selects the appropriate DynamoDB action based on HTTP method and path:
@@ -314,26 +318,51 @@ The integration automatically selects the appropriate DynamoDB action based on H
 
 #### Examples
 
-**Simple CRUD:**
+**Simple CRUD with Required Permissions:**
 
 ```typescript
+import { IGrantable } from 'aws-cdk-lib/aws-iam';
+
 const table = new DynamoConstruct(this, 'UsersTable');
 table.addKeys('userId');
 
 const api = new RestApiConstruct(this, 'MyApi');
 api.cors();
 
-// List all users (Scan)
-api.get('/users').dynamodb(table.table);
+// List all users (Scan) - requires read permissions
+api.get('/users').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantReadData(role)
+  ]
+});
 
-// Get specific user (GetItem)
-api.get('/users/{userId}').dynamodb(table.table);
+// Get specific user (GetItem) - requires read permissions
+api.get('/users/{userId}').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantReadData(role)
+  ]
+});
 
-// Create user (PutItem)
-api.post('/users').dynamodb(table.table);
+// Create user (PutItem) - requires write permissions
+api.post('/users').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantWriteData(role)
+  ]
+});
 
-// Delete user (DeleteItem)
-api.delete('/users/{userId}').dynamodb(table.table);
+// Update user (UpdateItem) - requires write permissions
+api.patch('/users').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantWriteData(role)
+  ]
+});
+
+// Delete user (DeleteItem) - requires write permissions
+api.delete('/users/{userId}').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantWriteData(role)
+  ]
+});
 ```
 
 **With Sort Key:**
@@ -344,11 +373,56 @@ table.addKeys('customerId', 'orderId');
 
 const api = new RestApiConstruct(this, 'MyApi');
 
-// Query orders for a customer
-api.get('/orders/{customerId}').dynamodb(table.table);
+// Query orders for a customer - requires read permissions
+api.get('/orders/{customerId}').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantReadData(role)
+  ]
+});
 
-// Get specific order
-api.get('/orders/{customerId}/{orderId}').dynamodb(table.table);
+// Get specific order - requires read permissions
+api.get('/orders/{customerId}/{orderId}').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantReadData(role)
+  ]
+});
+
+// Create order - requires write permissions
+api.post('/orders').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantWriteData(role)
+  ]
+});
+```
+
+#### Permission Types
+
+Use the appropriate permission method based on your operation:
+
+- **Read operations** (GET): Use `grantReadData(role)`
+- **Write operations** (POST, PUT, PATCH, DELETE): Use `grantWriteData(role)`
+- **Full access**: Use `grantFullAccess(role)` or `grantReadWriteData(role)`
+
+#### Common Error
+
+If you see this error:
+```
+AccessDeniedException: User: arn:aws:sts::...:assumed-role/.../BackplaneAssumeRoleSession 
+is not authorized to perform: dynamodb:PutItem on resource: arn:aws:dynamodb:...
+```
+
+**Solution**: Add the `access` parameter with appropriate permissions:
+
+```typescript
+// ❌ This will fail with AccessDeniedException
+api.post('/users').dynamodb(table.table);
+
+// ✅ This works correctly
+api.post('/users').dynamodb(table.table, {
+  access: [
+    (role: IGrantable) => table.table!.grantWriteData(role)
+  ]
+});
 ```
 
 ### SQS Integration
@@ -422,6 +496,7 @@ The underlying API Gateway REST API.
 ```typescript
 import { Stack, Duration } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
+import { IGrantable } from 'aws-cdk-lib/aws-iam';
 import { RestApiConstruct, DynamoConstruct, FunctionConstruct } from 'devarchy-cdk';
 import { Queue } from 'aws-cdk-lib/aws-sqs';
 
@@ -466,10 +541,24 @@ export class MyStack extends Stack {
     });
     api.get('/users/{userId}').fn(getUserFn);  // Pass FunctionConstruct
 
-    // Direct DynamoDB integration
-    api.get('/orders/{userId}').dynamodb(ordersTable.table);
-    api.get('/orders/{userId}/{orderId}').dynamodb(ordersTable.table);
-    api.post('/orders').dynamodb(ordersTable.table);
+    // Direct DynamoDB integration with proper permissions
+    api.get('/orders/{userId}').dynamodb(ordersTable.table, {
+      access: [
+        (role: IGrantable) => ordersTable.table!.grantReadData(role)
+      ]
+    });
+    
+    api.get('/orders/{userId}/{orderId}').dynamodb(ordersTable.table, {
+      access: [
+        (role: IGrantable) => ordersTable.table!.grantReadData(role)
+      ]
+    });
+    
+    api.post('/orders').dynamodb(ordersTable.table, {
+      access: [
+        (role: IGrantable) => ordersTable.table!.grantWriteData(role)
+      ]
+    });
 
     // SQS integration for async tasks
     api.post('/tasks').sqs(taskQueue);
