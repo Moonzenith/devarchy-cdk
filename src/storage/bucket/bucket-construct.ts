@@ -61,6 +61,7 @@ export class BucketConstruct extends Construct {
     cors?: boolean;
     lifecycleRules?: S3.LifecycleRule[];
   }): this {
+    // Build bucket props object with all properties at once
     const bucketProps: S3.BucketProps = {
       bucketName,
       versioned: options?.versioned || false,
@@ -68,35 +69,35 @@ export class BucketConstruct extends Construct {
       blockPublicAccess: options?.publicRead 
         ? S3.BlockPublicAccess.BLOCK_ACLS 
         : S3.BlockPublicAccess.BLOCK_ALL,
+      
+      // Website configuration
+      ...(options?.websiteIndex && {
+        websiteIndexDocument: options.websiteIndex,
+        websiteErrorDocument: options?.websiteError || 'error.html'
+      }),
+
+      // CORS configuration
+      ...(options?.cors && {
+        cors: [{
+          allowedHeaders: ['*'],
+          allowedMethods: [
+            S3.HttpMethods.GET,
+            S3.HttpMethods.POST,
+            S3.HttpMethods.PUT,
+            S3.HttpMethods.DELETE,
+            S3.HttpMethods.HEAD
+          ],
+          allowedOrigins: ['*'],
+          exposedHeaders: ['ETag'],
+          maxAge: 3000
+        }]
+      }),
+
+      // Lifecycle rules
+      ...(options?.lifecycleRules && {
+        lifecycleRules: options.lifecycleRules
+      })
     };
-
-    // Website configuration
-    if (options?.websiteIndex) {
-      bucketProps.websiteIndexDocument = options.websiteIndex;
-      bucketProps.websiteErrorDocument = options?.websiteError || 'error.html';
-    }
-
-    // CORS configuration
-    if (options?.cors) {
-      bucketProps.cors = [{
-        allowedHeaders: ['*'],
-        allowedMethods: [
-          S3.HttpMethods.GET,
-          S3.HttpMethods.POST,
-          S3.HttpMethods.PUT,
-          S3.HttpMethods.DELETE,
-          S3.HttpMethods.HEAD
-        ],
-        allowedOrigins: ['*'],
-        exposedHeaders: ['ETag'],
-        maxAge: 3000
-      }];
-    }
-
-    // Lifecycle rules
-    if (options?.lifecycleRules) {
-      bucketProps.lifecycleRules = options.lifecycleRules;
-    }
 
     this.bucket = new S3.Bucket(this, 'Bucket', bucketProps);
 
