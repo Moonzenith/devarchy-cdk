@@ -1,6 +1,6 @@
 {
   "name": "devarchy-cdk",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Simplified AWS CDK constructs for fullstack developers - build cloud infrastructure with minimal AWS knowledge",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
