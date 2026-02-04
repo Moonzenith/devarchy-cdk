@@ -24,6 +24,9 @@ coverage/
 !**/functions/**/*.js
 !**/layers/**/*.js
 
+# Include devarchy-cdk-infra lib files
+!devarchy-cdk-infra/lib/
+
 # CDK specific
 cdk.out/
 **/cdk.out/

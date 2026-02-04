@@ -110,3 +110,6 @@ organizations/
 lib/
 index.ts
 demo.ws.ts
+
+# Include devarchy-cdk-infra lib files in npm package
+!devarchy-cdk-infra/lib/
